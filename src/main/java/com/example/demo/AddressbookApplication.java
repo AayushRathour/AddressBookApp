@@ -12,10 +12,11 @@ public class AddressbookApplication {
 		SpringApplication.run(AddressbookApplication.class, args);
 		System.out.println("Welcome to Address Book Program ");
 		
-		AddressBook adressBook = new AddressBook();
+		AddressBook addressBook = new AddressBook();
 		
-		adressBook.addContact();
-		adressBook.editContact();
+		addressBook.addContact();
+		addressBook.editContact();
+		addressBook.deleteContact();
 		
 		
 	}
