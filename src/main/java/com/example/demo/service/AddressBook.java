@@ -9,7 +9,7 @@ public class AddressBook {
     ArrayList<Contact> contactList = new ArrayList<>();
     Scanner sc = new Scanner(System.in);
 
-    public void addContact() {
+    public Contact addContact() {
         System.out.println("Enter First Name:");
         String firstName = sc.nextLine();
 
@@ -22,7 +22,7 @@ public class AddressBook {
 
         if (contactList.contains(newContact)) {
             System.out.println("Contact already exists with name " + firstName + " " + lastName);
-            return;
+            return null;
         }
 
         System.out.println("Enter Address:");
@@ -43,11 +43,12 @@ public class AddressBook {
         System.out.println("Enter Email:");
         String email = sc.nextLine();
 
-        Contact contact = new Contact(firstName, lastName, address, city, state, zip, phone, email);
+        Contact contact = new Contact();
 
         contactList.add(contact);
 
         System.out.println("Contact added successfully!");
+        return contact;
     }
 
     public void editContact() {
