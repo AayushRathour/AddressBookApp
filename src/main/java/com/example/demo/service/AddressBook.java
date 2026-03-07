@@ -10,8 +10,6 @@ public class AddressBook {
     Scanner sc = new Scanner(System.in);
 
     public void addContact() {
-
-
         System.out.println("Enter First Name:");
         String firstName = sc.nextLine();
 
@@ -41,18 +39,16 @@ public class AddressBook {
         contactList.add(contact);
 
         System.out.println("Contact added successfully!");
-        
-        	
-        
     }
+
     public void editContact() {
-    	System.out.println("Enter the first name if Want to Update Details ");
-    	String name = sc.nextLine();
-    	
-    	for(Contact contact :contactList) {
-    		if(contact.getFirstName().equalsIgnoreCase(name)) {
-    			
-    			System.out.println("Enter new Address:");
+        System.out.println("Enter the First Name of the contact to edit:");
+        String name = sc.nextLine();
+
+        for (Contact contact : contactList) {
+            if (contact.getFirstName().equalsIgnoreCase(name)) {
+
+                System.out.println("Enter new Address:");
                 contact.setAddress(sc.nextLine());
 
                 System.out.println("Enter new City:");
@@ -72,22 +68,19 @@ public class AddressBook {
 
                 System.out.println("Contact updated successfully!");
                 return;
-    		}
-    	}
-    	System.out.println("Contact not found.");
+            }
+        }
+        System.out.println("Contact not found.");
     }
-    
-    public void deleteContact() {
 
+    public void deleteContact() {
         System.out.println("Enter the First Name of the contact to delete:");
         String name = sc.nextLine();
 
         for (int i = 0; i < contactList.size(); i++) {
 
             if (contactList.get(i).getFirstName().equalsIgnoreCase(name)) {
-
                 contactList.remove(i);
-
                 System.out.println("Contact deleted successfully!");
                 return;
             }
@@ -96,4 +89,13 @@ public class AddressBook {
         System.out.println("Contact not found.");
     }
 
+    public void displayContacts() {
+        if (contactList.isEmpty()) {
+            System.out.println("No contacts available.");
+            return;
+        }
+        for (Contact contact : contactList) {
+            System.out.println(contact);
+        }
+    }
 }
