@@ -15,6 +15,8 @@ public class AddressbookApplication {
 		AddressBook adressBook = new AddressBook();
 		
 		adressBook.addContact();
+		adressBook.editContact();
+		
 		
 	}
 

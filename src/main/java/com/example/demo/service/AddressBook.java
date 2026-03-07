@@ -7,10 +7,10 @@ import com.example.demo.model.Contact;
 
 public class AddressBook {
     ArrayList<Contact> contactList = new ArrayList<>();
+    Scanner sc = new Scanner(System.in);
 
     public void addContact() {
 
-        Scanner sc = new Scanner(System.in);
 
         System.out.println("Enter First Name:");
         String firstName = sc.nextLine();
@@ -42,12 +42,39 @@ public class AddressBook {
 
         System.out.println("Contact added successfully!");
         
-        System.out.println(contactList.get(0));
-        
-        for(Contact contact1 : contactList) {
-        	System.out.println(contact1);
         	
-        }
+        
+    }
+    public void editContact() {
+    	System.out.println("Enter the first name if Want to Update Details ");
+    	String name = sc.nextLine();
+    	
+    	for(Contact contact :contactList) {
+    		if(contact.getFirstName().equalsIgnoreCase(name)) {
+    			
+    			System.out.println("Enter new Address:");
+                contact.setAddress(sc.nextLine());
+
+                System.out.println("Enter new City:");
+                contact.setCity(sc.nextLine());
+
+                System.out.println("Enter new State:");
+                contact.setState(sc.nextLine());
+
+                System.out.println("Enter new Zip:");
+                contact.setZip(sc.nextLine());
+
+                System.out.println("Enter new Phone Number:");
+                contact.setPhoneNumber(sc.nextLine());
+
+                System.out.println("Enter new Email:");
+                contact.setEmail(sc.nextLine());
+
+                System.out.println("Contact updated successfully!");
+                return;
+    		}
+    	}
+    	System.out.println("Contact not found.");
     }
 
 }
