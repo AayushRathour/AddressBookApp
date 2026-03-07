@@ -42,7 +42,7 @@ public class AddressBook {
         System.out.println("Enter Email:");
         String email = sc.nextLine();
 
-        Contact contact = new Contact();
+        Contact contact = new Contact(firstName, lastName, address, city, state, zip, phone, email);
 
         contactList.add(contact);
 
@@ -112,5 +112,13 @@ public class AddressBook {
 
     public ArrayList<Contact> getContacts() {
         return contactList;
+    }
+
+    public void sortContactsByName() {
+        contactList.sort((c1, c2) ->
+                c1.getFirstName().compareToIgnoreCase(c2.getFirstName())
+        );
+
+        System.out.println("Contacts sorted successfully.");
     }
 }
