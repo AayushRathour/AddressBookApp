@@ -16,6 +16,15 @@ public class AddressBook {
         System.out.println("Enter Last Name:");
         String lastName = sc.nextLine();
 
+        Contact newContact = new Contact();
+        newContact.setFirstName(firstName);
+        newContact.setLastName(lastName);
+
+        if (contactList.contains(newContact)) {
+            System.out.println("Contact already exists with name " + firstName + " " + lastName);
+            return;
+        }
+
         System.out.println("Enter Address:");
         String address = sc.nextLine();
 
@@ -34,7 +43,7 @@ public class AddressBook {
         System.out.println("Enter Email:");
         String email = sc.nextLine();
 
-        Contact contact = new Contact(firstName, lastName, address, city, state, zip, phone, email);
+        Contact contact = new Contact();
 
         contactList.add(contact);
 
