@@ -56,7 +56,7 @@ public class AddressBook {
         System.out.println("Enter Email:");
         String email = sc.nextLine();
 
-        Contact contact = new Contact(firstName, lastName, address, city, state, zip, phone, email);
+        Contact contact = new Contact();
 
         contactList.add(contact);
 
