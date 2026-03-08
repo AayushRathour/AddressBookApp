@@ -7,6 +7,8 @@ import com.example.demo.service.AddressBookManager;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 @SpringBootApplication
@@ -16,7 +18,7 @@ public class AddressBookAppApplication {
 		System.out.println("Welcome to Address Book Program");
 		Scanner sc = new Scanner(System.in);
 		AddressBookManager manager = new AddressBookManager();
-		AddressBookRepository addressBookRepository = new AddressBookRepository();
+		AddressBookRepository repository = new AddressBookRepository();
 
 		while (true) {
 			System.out.println("1 Create Address Book");
@@ -45,22 +47,24 @@ public class AddressBookAppApplication {
 					System.out.println("3 Delete Contact");
 					System.out.println("4 Display Contacts");
 					System.out.println("5 Sort Contacts By Name");
-					System.out.println("6 Sort By City");
-					System.out.println("7 Sort By state");
-					System.out.println("8 Sort By zip");
-					System.out.println("9 Write Contacts To File");
-					System.out.println("10 Read Contacts From File");
-					System.out.println("11 Write Contacts To CSV");
-					System.out.println("12 Read Contacts To CSV");
-					System.out.println("13 Write Contacts To JSON");
-					System.out.println("14 Read Contacts From JSON");
-					System.out.println("15 Add Contact To Database");
-					System.out.println("16 Retrieve from Database");
-					System.out.println("17 Update contact");
-					System.out.println("18 Retrieve contact added in a particular period");
-					System.out.println("19 Count Contacts by City");
-					System.out.println("20 Count Contacts by State");
+					System.out.println("6 Sort Contacts By City, State and Zip");
+					System.out.println("7 Write Contacts To File");
+					System.out.println("8 Read Contacts From File");
+					System.out.println("9 Write Contacts To CSV");
+					System.out.println("10 Read Contacts To CSV");
+					System.out.println("11 Write Contacts To JSON");
+					System.out.println("12 Read Contacts From JSON");
+					System.out.println("13 Add Contact To Database");
+					System.out.println("13 Add Contact To Database");
+					System.out.println("14 Add Contact To Database (Transaction)");
+					System.out.println("15 Retrieve from Database");
+					System.out.println("16 Update contacts on Database based on first and lastname");
+					System.out.println("17 Get contact by Date range");
+					System.out.println("18 Get Contact By City From DB");
+					System.out.println("19 Get Contact By State From DB");
+					System.out.println("20 Add multiple Contacts with thred");
 					System.out.println("21 Exit");
+
 					
 					int option = sc.nextInt();
 					sc.nextLine();
@@ -89,135 +93,76 @@ public class AddressBookAppApplication {
 						book.displayContacts();
 					}
 
-					else if(option == 6) {
-						book.sortByCity();
+					else if (option == 6) {
+						book.sortByCityStateZip();
 						book.displayContacts();
 					}
-
 					else if(option == 7) {
-						book.sortByState();
-						book.displayContacts();
+						book.writeToFile();
 					}
-
-					else if(option == 8) {
-						book.sortByZip();
-						book.displayContacts();
+					else if(option == 8){
+						book.readFromFile();
 					}
-					
 					else if (option == 9) {
-					    book.writeToFile();
+						book.writeToCSV();;
 					}
-
 					else if (option == 10) {
-					    book.readFromFile();
+						book.readFromCSV();
 					}
-
-					else if (option == 11) {
-					    book.writeToCSV();
+					else if(option == 11 ){
+						book.readFromJSON();;
 					}
-
 					else if (option == 12) {
-					    book.readFromCSV();
+						book.writeToJSON();
 					}
-
 					else if (option == 13) {
-					    book.writeToJSON();
+						repository.addContact();
 					}
-
 					else if (option == 14) {
-					    book.readFromJSON();
+						repository.addContactWithTransaction();
 					}
-					
 					else if (option == 15) {
-						System.out.println("Enter First Name:");
-			            String firstName = sc.nextLine();
-
-			            System.out.println("Enter Last Name:");
-			            String lastName = sc.nextLine();
-
-			            System.out.println("Enter Address:");
-			            String address = sc.nextLine();
-
-			            System.out.println("Enter City:");
-			            String city = sc.nextLine();
-
-			            System.out.println("Enter State:");
-			            String state = sc.nextLine();
-
-			            System.out.println("Enter Zip:");
-			            String zip = sc.nextLine();
-
-			            System.out.println("Enter Phone Number:");
-			            String phone = sc.nextLine();
-
-			            System.out.println("Enter Email:");
-			            String email = sc.nextLine();
-			            
-						addressBookRepository.addContact(firstName, lastName, address, city, state, zip, phone, email);
+						repository.retrieveContacts();
 					}
-					
 					else if (option == 16) {
-						addressBookRepository.retrieveContacts();
+						repository.updateContact();;
 					}
-					
 					else if (option == 17) {
-						System.out.print("Enter first name of contact to update : ");
-						String firstName = sc.nextLine();
-						
-						System.out.println("Enter new Last Name:");
-			            String lastName = sc.nextLine();
+						System.out.println("Enter Start Date (yyyy-mm-dd):");
+	                    String startDate = sc.nextLine();
 
-			            System.out.println("Enter new Address:");
-			            String address = sc.nextLine();
+	                    System.out.println("Enter End Date (yyyy-mm-dd):");
+	                    String endDate = sc.nextLine();
 
-			            System.out.println("Enter new City:");
-			            String city = sc.nextLine();
-
-			            System.out.println("Enter new State:");
-			            String state = sc.nextLine();
-
-			            System.out.println("Enter new Zip:");
-			            String zip = sc.nextLine();
-
-			            System.out.println("Enter new Phone Number:");
-			            String phone = sc.nextLine();
-
-			            System.out.println("Enter new Email:");
-			            String email = sc.nextLine();
-			            
-						addressBookRepository.updateContactByFirstName(firstName, lastName, address, city, state, zip, phone, email);
+	                    repository.getContactsByDateRange(startDate,endDate);
 					}
-					
 					else if (option == 18) {
-						System.out.print("Enter start date(YYYY-MM-DD) : ");
-						String startDate = sc.nextLine();
-						
-						System.out.print("Enter end date(YYYY-MM-DD) : ");
-						String endDate = sc.nextLine();
-						
-						addressBookRepository.retrieveContactsByDateRange(startDate, endDate);
+						System.out.println("Enter city:");
+						String city = sc.nextLine();
+
+						int count = repository.getContactCountByCity(city);
+
+						System.out.println("Total contacts in city " +city + " : " + count);
 					}
-					
-					else if(option == 19) {
-					    System.out.print("Enter city : ");
-					    String city = sc.nextLine();
-					    
-					    int count = addressBookRepository.countContactsByCity(city);
+					else if (option == 19) {
+						System.out.println("Enter state:");
+						String state = sc.nextLine();
 
-					    System.out.println("Total contacts in city: " + count);
+						int count = repository.getContactCountByState(state);
+
+						System.out.println("Total contacts in state "+  state+ " : " + count);
 					}
+					else if(option == 20){
 
-					else if(option == 20) {
-					    System.out.print("Enter state: ");
-					    String state = sc.nextLine();
-					    
-					    int count = addressBookRepository.countContactsByState(state);
+					    List<Contact> contacts = new ArrayList<>();
 
-					    System.out.println("Total contacts in state: " + count);
+					    contacts.add(new Contact("Mahaveer","Rathour","Indore","Indore","MP","452001","9999999999","aman@gmail.com"));
+					    contacts.add(new Contact("Raghunath","Vaishnav","Ujjain","Ujjain","MP","456001","8888888888","kanha@gmail.com"));
+
+					    repository.addMultipleContacts(contacts);
 					}
-
 					else if (option == 21) {
-					    break;
+						break;
 					}
 				}
 			}

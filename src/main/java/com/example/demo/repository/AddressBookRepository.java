@@ -1,23 +1,46 @@
 package com.example.demo.repository;
 
+import com.example.demo.model.Contact;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.List;
 import java.util.Scanner;
-import java.sql.Date;
-
-import com.example.demo.model.Contact;
-import com.example.demo.repository.DBConnection;
 
 
 public class AddressBookRepository {
     Scanner sc = new Scanner(System.in);
-    public boolean addContact(String firstName, String lastName, String address, String city, String state, String zip, String phone, String email) {
+    public void addContact() {
         try {
             Connection connection = DBConnection.getConnection();
 
-            String query = "INSERT INTO contacts(first_name,last_name,address,city,state,zip,phone_number,email) VALUES (?,?,?,?,?,?,?,?)";
+            System.out.println("Enter First Name:");
+            String firstName = sc.nextLine();
+
+            System.out.println("Enter Last Name:");
+            String lastName = sc.nextLine();
+
+            System.out.println("Enter Address:");
+            String address = sc.nextLine();
+
+            System.out.println("Enter City:");
+            String city = sc.nextLine();
+
+            System.out.println("Enter State:");
+            String state = sc.nextLine();
+
+            System.out.println("Enter Zip:");
+            String zip = sc.nextLine();
+
+            System.out.println("Enter Phone Number:");
+            String phonenumber = sc.nextLine();
+
+            System.out.println("Enter Email:");
+            String email = sc.nextLine();
+
+            String query = "INSERT INTO contacts(firstname,lastname,address,city,state,zip,phonenumber,email,date_added) VALUES (?,?,?,?,?,?,?,?,?)";
 
             PreparedStatement statement = connection.prepareStatement(query);
 
@@ -27,40 +50,38 @@ public class AddressBookRepository {
             statement.setString(4, city);
             statement.setString(5, state);
             statement.setString(6, zip);
-            statement.setString(7, phone);
+            statement.setString(7, phonenumber);
             statement.setString(8, email);
+
+            statement.setDate(9, new java.sql.Date(System.currentTimeMillis()));
 
             statement.executeUpdate();
             System.out.println("Contact added to database.");
             connection.close();
-            return true;
         }
         catch (Exception e) {
             e.printStackTrace();
         }
-        return false;
     }
-    
     public int retrieveContacts() {
         try {
             Connection connection = DBConnection.getConnection();
             String query = "SELECT * FROM contacts";
             Statement statement = connection.createStatement();
             ResultSet rs = statement.executeQuery(query);
-            int totalContacts = 0;
+            int totalContacts = rs.getFetchSize();
             
             while (rs.next()) {
                 System.out.println(
-                        rs.getString("first_name") + " " +
-                        rs.getString("last_name") + ", " +
+                        rs.getString("firstName") + " " +
+                        rs.getString("lastName") + ", " +
                         rs.getString("address") + ", " +
                         rs.getString("city") + ", " +
                         rs.getString("state") + ", " +
                         rs.getString("zip") + ", " +
-                        rs.getString("phone_number") + ", " +
+                        rs.getString("phonenumber") + ", " +
                         rs.getString("email")
                 );
-                totalContacts++;
             }
             connection.close();
             return totalContacts;
@@ -71,137 +92,339 @@ public class AddressBookRepository {
         return 0;
     }
     
-    public Contact retrieveContactByFirstName(String firstName) {
-        Contact contact = null;
+    public Contact updateContact() {
         try {
             Connection connection = DBConnection.getConnection();
-            String query = "SELECT * FROM contacts WHERE first_name=?";
-            PreparedStatement ps = connection.prepareStatement(query);
-            ps.setString(1, firstName);
-            ResultSet rs = ps.executeQuery();
+
+            System.out.println("Enter First Name:");
+            String firstName = sc.nextLine();
+
+            System.out.println("Enter Last Name:");
+            String lastName = sc.nextLine();
+
+            // find id basesd on the first and last name because we have to find id and id is a primary key
+            String findIdQuery = "SELECT id FROM contacts WHERE firstname=? AND lastname=?";
+            PreparedStatement findStmt = connection.prepareStatement(findIdQuery);
+            findStmt.setString(1, firstName);
+            findStmt.setString(2, lastName);
+
+            ResultSet rs = findStmt.executeQuery();
+
+            if (!rs.next()) {
+                System.out.println("Contact not found.");
+                return null;
+            }
+
+            int id = rs.getInt("id");
+
+            //  take updated values
+            System.out.println("Enter new Address:");
+            String address = sc.nextLine();
+
+            System.out.println("Enter new City:");
+            String city = sc.nextLine();
+
+            System.out.println("Enter new State:");
+            String state = sc.nextLine();
+
+            System.out.println("Enter new Zip:");
+            String zip = sc.nextLine();
+
+            System.out.println("Enter new Phone Number:");
+            String phoneNumber = sc.nextLine();
+
+            System.out.println("Enter new Email:");
+            String email = sc.nextLine();
+
+            //  Update using ID
+            String updateQuery = "UPDATE contacts SET address=?, city=?, state=?, zip=?, phonenumber=?, email=? WHERE id=?";
+            PreparedStatement updateStmt = connection.prepareStatement(updateQuery);
+
+            updateStmt.setString(1, address);
+            updateStmt.setString(2, city);
+            updateStmt.setString(3, state);
+            updateStmt.setString(4, zip);
+            updateStmt.setString(5, phoneNumber);
+            updateStmt.setString(6, email);
+            updateStmt.setInt(7, id);
+
+            int rows = updateStmt.executeUpdate();
+
+            if (rows > 0) {
+                System.out.println("Contact updated successfully.");
+
+                Contact contact = new Contact(
+                        firstName,
+                        lastName,
+                        address,
+                        city,
+                        state,
+                        zip,
+                        phoneNumber,
+                        email
+                );
+
+                connection.close();
+                return contact;
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    public Contact getContact(String firstName, String lastName) {
+
+        try {
+            Connection connection = DBConnection.getConnection();
+
+            String query = "SELECT * FROM contacts WHERE firstname=? AND lastname=?";
+            PreparedStatement statement = connection.prepareStatement(query);
+
+            statement.setString(1, firstName);
+            statement.setString(2, lastName);
+
+            ResultSet rs = statement.executeQuery();
+
             if (rs.next()) {
 
-                contact = new Contact(
-                        rs.getString("first_name"),
-                        rs.getString("last_name"),
+                Contact contact = new Contact(
+                        rs.getString("firstname"),
+                        rs.getString("lastname"),
                         rs.getString("address"),
                         rs.getString("city"),
                         rs.getString("state"),
                         rs.getString("zip"),
-                        rs.getString("phone_number"),
+                        rs.getString("phonenumber"),
                         rs.getString("email")
                 );
+
+                connection.close();
+                return contact;
             }
+
             connection.close();
 
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
 
-        return contact;
+        return null;
     }
     
-    public int updateContactByFirstName(String firstName, String lastName, String address, String city, String state, String zip, String phone, String email) {
-        int result = 0;
-        try {
-            Connection connection = DBConnection.getConnection();
-
-            String query = "UPDATE contacts SET last_name=?, address=?, city=?, state=?, zip=?, phone_number=?, email=? WHERE first_name=?";
-
-            PreparedStatement ps = connection.prepareStatement(query);
-
-            ps.setString(1, lastName);
-            ps.setString(2, address);
-            ps.setString(3, city);
-            ps.setString(4, state);
-            ps.setString(5, zip);
-            ps.setString(6, phone);
-            ps.setString(7, email);
-            ps.setString(8, firstName);
-
-            result = ps.executeUpdate();
-            connection.close();
-        } 
-        catch (Exception e) {
-            e.printStackTrace();
-        }
-        return result;
-    }
     
-    public int retrieveContactsByDateRange(String startDate, String endDate) {
-        int count = 0;
+    public void getContactsByDateRange(String startDate, String endDate) {
+
         try {
             Connection connection = DBConnection.getConnection();
 
             String query = "SELECT * FROM contacts WHERE date_added BETWEEN ? AND ?";
-            PreparedStatement ps = connection.prepareStatement(query);
 
-            ps.setDate(1, Date.valueOf(startDate));
-            ps.setDate(2, Date.valueOf(endDate));
+            PreparedStatement statement = connection.prepareStatement(query);
 
-            ResultSet rs = ps.executeQuery();
-            
-            while (rs.next()) {
+            statement.setDate(1, java.sql.Date.valueOf(startDate));
+            statement.setDate(2, java.sql.Date.valueOf(endDate));
+
+            ResultSet rs = statement.executeQuery();
+
+            while(rs.next()){
+
                 System.out.println(
-                        rs.getString("first_name") + " " +
-                        rs.getString("last_name") + ", " +
-                        rs.getString("address") + ", " +
+                        rs.getString("firstname") + " " +
+                        rs.getString("lastname") + ", " +
                         rs.getString("city") + ", " +
-                        rs.getString("state") + ", " +
-                        rs.getString("zip") + ", " +
-                        rs.getString("phone_number") + ", " +
-                        rs.getString("email") + ", " +
                         rs.getDate("date_added")
                 );
-                count++;
             }
+
             connection.close();
-        }
-        catch (Exception e) {
+
+        } catch(Exception e){
             e.printStackTrace();
         }
-        return count;
     }
     
-    public int countContactsByCity(String city) {
+    
+    public int getContactCountByCity(String city) {
+
         int count = 0;
+
         try {
             Connection connection = DBConnection.getConnection();
-            String query = "SELECT count_contacts_by_city(?)";
-            PreparedStatement ps = connection.prepareStatement(query);
-            ps.setString(1, city);
-            ResultSet rs = ps.executeQuery();
 
-            if (rs.next()) {
+            String query = "SELECT getContactsByCity(?)";
+
+            PreparedStatement stmt = connection.prepareStatement(query);
+            stmt.setString(1, city);
+
+            ResultSet rs = stmt.executeQuery();
+
+            if(rs.next()){
                 count = rs.getInt(1);
             }
 
             connection.close();
-        }
-        catch (Exception e) {
+
+        } catch(Exception e){
             e.printStackTrace();
         }
+
         return count;
     }
     
-    public int countContactsByState(String state) {
+    public int getContactCountByState(String state) {
+
         int count = 0;
+
         try {
             Connection connection = DBConnection.getConnection();
-            String query = "SELECT count_contacts_by_state(?)";
-            PreparedStatement ps = connection.prepareStatement(query);
-            ps.setString(1, state);
-            ResultSet rs = ps.executeQuery();
 
-            if (rs.next()) {
+            String query = "SELECT getContactsByState(?)";
+
+            PreparedStatement stmt = connection.prepareStatement(query);
+            stmt.setString(1, state);
+
+            ResultSet rs = stmt.executeQuery();
+
+            if(rs.next()){
                 count = rs.getInt(1);
             }
+
             connection.close();
-        }
-        catch (Exception e) {
+
+        } catch(Exception e){
             e.printStackTrace();
         }
+
         return count;
     }
+    
+    
+    public void addContactWithTransaction() {
+
+        try {
+            Connection connection = DBConnection.getConnection();
+
+            connection.setAutoCommit(false);
+
+            System.out.println("Enter First Name:");
+            String firstName = sc.nextLine();
+
+            System.out.println("Enter Last Name:");
+            String lastName = sc.nextLine();
+
+            System.out.println("Enter Address:");
+            String address = sc.nextLine();
+
+            System.out.println("Enter City:");
+            String city = sc.nextLine();
+
+            System.out.println("Enter State:");
+            String state = sc.nextLine();
+
+            System.out.println("Enter Zip:");
+            String zip = sc.nextLine();
+
+            System.out.println("Enter Phone Number:");
+            String phone = sc.nextLine();
+
+            System.out.println("Enter Email:");
+            String email = sc.nextLine();
+
+            System.out.println("Enter Contact Type (Friend/Family):");
+            String type = sc.nextLine();
+
+            // Insert Contact
+            String query = "INSERT INTO contacts(firstname,lastname,address,city,state,zip,phonenumber,email) VALUES (?,?,?,?,?,?,?,?)";
+
+            PreparedStatement stmt = connection.prepareStatement(query, Statement.RETURN_GENERATED_KEYS);
+
+            stmt.setString(1, firstName);
+            stmt.setString(2, lastName);
+            stmt.setString(3, address);
+            stmt.setString(4, city);
+            stmt.setString(5, state);
+            stmt.setString(6, zip);
+            stmt.setString(7, phone);
+            stmt.setString(8, email);
+
+            stmt.executeUpdate();
+
+            ResultSet rs = stmt.getGeneratedKeys();
+            rs.next();
+            int contactId = rs.getInt(1);
+
+            // Insert Contact Type
+            String typeQuery = "INSERT INTO contact_type(contact_id,type) VALUES (?,?)";
+
+            PreparedStatement typeStmt = connection.prepareStatement(typeQuery);
+
+            typeStmt.setInt(1, contactId);
+            typeStmt.setString(2, type);
+
+            typeStmt.executeUpdate();
+
+            connection.commit();
+
+            System.out.println("Contact added successfully.");
+
+        } catch (Exception e) {
+
+            try {
+                System.out.println("Transaction failed. Rolling back.");
+                DBConnection.getConnection().rollback();
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+
+            e.printStackTrace();
+        }
+        
+    }
+    //Add multiple contacts with thread
+    public void addMultipleContacts(List<Contact> contacts) {
+
+        contacts.forEach(contact -> {
+
+            Thread thread = new Thread(() -> {
+
+                try {
+                    Connection connection = DBConnection.getConnection();
+                    connection.setAutoCommit(false);
+
+                    String query = "INSERT INTO contacts(firstname,lastname,address,city,state,zip,phonenumber,email,date_added) VALUES (?,?,?,?,?,?,?,?,?)";
+
+                    PreparedStatement stmt = connection.prepareStatement(query);
+
+                    stmt.setString(1, contact.getFirstName());
+                    stmt.setString(2, contact.getLastName());
+                    stmt.setString(3, contact.getAddress());
+                    stmt.setString(4, contact.getCity());
+                    stmt.setString(5, contact.getState());
+                    stmt.setString(6, contact.getZip());
+                    stmt.setString(7, contact.getPhoneNumber());
+                    stmt.setString(8, contact.getEmail());
+                    stmt.setDate(9, new java.sql.Date(System.currentTimeMillis()));
+
+
+                    stmt.executeUpdate();
+
+                    connection.commit();
+                    connection.close();
+
+                    System.out.println("Inserted: " + contact.getFirstName());
+
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+
+            });
+
+            thread.start();
+
+        });
+    }
+        
+    
 }

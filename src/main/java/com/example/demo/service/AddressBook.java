@@ -5,19 +5,14 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Scanner;
-import com.opencsv.CSVReader;
-import com.opencsv.CSVWriter;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
 
 import com.example.demo.model.Contact;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.opencsv.CSVReader;
+import com.opencsv.CSVWriter;
 
 public class AddressBook {
     ArrayList<Contact> contactList = new ArrayList<>();
@@ -136,28 +131,13 @@ public class AddressBook {
         System.out.println("Contacts sorted successfully.");
     }
 
-    public void sortByCity() {
-        contactList.sort((c1, c2) ->
-                c1.getCity().compareToIgnoreCase(c2.getCity())
-        );
-
-        System.out.println("Contacts sorted by City.");
-    }
-
-    public void sortByState() {
-        contactList.sort((c1, c2) ->
-                c1.getState().compareToIgnoreCase(c2.getState())
-        );
-
-        System.out.println("Contacts sorted by State.");
-    }
-
-    public void sortByZip() {
-        contactList.sort((c1, c2) ->
-                c1.getZip().compareToIgnoreCase(c2.getZip())
-        );
-
-        System.out.println("Contacts sorted by Zip.");
+    public void sortByCityStateZip() {
+        contactList.stream()
+                .sorted(Comparator
+                        .comparing(Contact::getCity)
+                        .thenComparing(Contact::getState)
+                        .thenComparing(Contact::getZip))
+                .forEach(System.out::println);
     }
     
     public void writeToFile() {
